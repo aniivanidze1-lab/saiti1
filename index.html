@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>გეომეტრიის გამომძიებლები</title>
+<style>
+:root{
+  --ink:#20304a;--muted:#66748b;--blue:#4776e6;
+  --purple:#7955c8;--green:#239b78;--orange:#ed9944;
+  --paper:#f5f7ff;--white:#fff;--line:#e1e7f3;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--paper);color:var(--ink);
+ font-family:"Segoe UI",Arial,sans-serif;line-height:1.65;
+ transition:font-size .2s;
+}
+header{
+ background:linear-gradient(120deg,#365fc9,#7955c8);
+ color:white;padding:30px 18px 24px;text-align:center;
+}
+header h1{font-size:clamp(27px,5vw,42px);margin:0}
+header p{margin:8px auto 15px;max-width:700px}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+button{
+ border:0;border-radius:12px;padding:10px 15px;
+ cursor:pointer;font-weight:700;font-size:15px;
+ transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(.97)}
+.size-btn{background:white;color:#365fc9}
+nav{
+ display:flex;justify-content:center;flex-wrap:wrap;gap:8px;
+ padding:14px;background:white;position:sticky;top:0;z-index:5;
+ box-shadow:0 3px 12px #20304a12;
+}
+nav button{background:#eef1fb;color:#42516e}
+nav button.active{background:#365fc9;color:white}
+main{max-width:1050px;margin:25px auto;padding:0 15px}
+.page{display:none}
+.page.active{display:block;animation:appear .3s}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{
+ background:white;border:1px solid var(--line);border-radius:20px;
+ padding:22px;margin-bottom:18px;
+ box-shadow:0 5px 20px #263b6410;
+}
+h2{font-size:27px;margin:0 0 12px}
+h3{margin:8px 0;color:#365fc9}
+.lead{color:var(--muted);font-size:18px}
+.tag{
+ display:inline-block;padding:4px 11px;border-radius:20px;
+ background:#eaf0ff;color:#365fc9;font-weight:700;font-size:13px;
+}
+.visual{
+ background:#f2f5ff;border-radius:16px;padding:14px;
+ margin:15px 0;text-align:center;overflow:hidden;
+}
+svg{max-width:100%;height:auto}
+.definition{
+ border-left:5px solid var(--blue);background:#f0f4ff;
+ padding:12px 16px;border-radius:9px;margin:12px 0;
+}
+.example{background:#fff8e9;border-left:5px solid var(--orange);
+ padding:12px 16px;border-radius:9px;margin:12px 0}
+.note{background:#edfaf5;border-left:5px solid var(--green);
+ padding:12px 16px;border-radius:9px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.mini{background:#f7f8ff;border:1px solid var(--line);border-radius:15px;padding:15px}
+.task{border:1px solid var(--line);border-radius:16px;padding:18px;margin:15px 0}
+.task p{font-size:18px}
+.options{display:grid;gap:8px;margin:12px 0}
+.options button{
+ background:#f0f3fb;color:var(--ink);text-align:left;
+ border:2px solid transparent;
+}
+.options button:hover{border-color:#8ca6ed}
+.options button.correct{background:#e4f8ef;border-color:#239b78}
+.options button.wrong{background:#fff0ed;border-color:#dc6b58}
+.feedback{font-weight:700;margin-top:10px;min-height:28px}
+input[type=number],input[type=text]{
+ padding:11px;border:2px solid #dce3f2;border-radius:10px;
+ font-size:17px;width:min(100%,230px);
+}
+.primary{background:#365fc9;color:white}
+.secondary{background:#eee9ff;color:#6845b7}
+.green{background:#e2f7ef;color:#187c60}
+.result{font-weight:700;color:#239b78}
+.progress{height:10px;background:#e8edf7;border-radius:20px;overflow:hidden}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#4776e6,#239b78)}
+#drawing{
+ width:100%;background:#f8faff;border:2px dashed #b7c7e8;
+ border-radius:15px;cursor:crosshair;touch-action:manipulation;
+}
+footer{text-align:center;color:var(--muted);padding:30px}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:600px){
+ .card{padding:16px}nav{position:static}
+ h2{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>🔎 გეომეტრიის გამომძიებლები</h1>
+ <p>აღმოაჩინე წერტილები, მონაკვეთები და ტეხილები.
+   იფიქრე, გამოსცადე და ამოხსენი გეომეტრიული საიდუმლოებები!</p>
+ <div class="controls">
+  <button class="size-btn" onclick="changeSize(1)">A+</button>
+  <button class="size-btn" onclick="changeSize(-1)">A−</button>
+  <button class="size-btn" onclick="changeSize(0)">ზომის აღდგენა</button>
+ </div>
+</header>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)">მთავარი</button>
+ <button onclick="showPage('theory',this)">📚 თეორია</button>
+ <button onclick="showPage('tasks',this)">🧠 სავარჯიშოები</button>
+ <button onclick="showPage('lab',this)">✏️ ლაბორატორია</button>
+ <button onclick="showPage('challenge',this)">🏆 გამოწვევა</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+ <div class="card">
+  <span class="tag">მეხუთე კლასი · მათემატიკა</span>
+  <h2>მოგესალმები, პატარა გამომძიებელო!</h2>
+  <p class="lead">დღეს შენ გეომეტრიული ფიგურების საიდუმლოებებს გამოიკვლევ.</p>
+  <div class="visual">
+   <svg viewBox="0 0 650 170">
+    <circle cx="90" cy="80" r="7" fill="#4776e6"/>
+    <text x="90" y="110" text-anchor="middle" font-size="20" fill="#20304a">A</text>
+    <line x1="150" y1="80" x2="280" y2="80" stroke="#239b78" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="150" cy="80" r="6" fill="#239b78"/><circle cx="280" cy="80" r="6" fill="#239b78"/>
+    <text x="215" y="110" text-anchor="middle" font-size="20" fill="#20304a">მონაკვეთი</text>
+    <polyline points="365,100 420,35 480,100 555,35" fill="none" stroke="#ed9944" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="365" cy="100" r="5" fill="#ed9944"/><circle cx="420" cy="35" r="5" fill="#ed9944"/>
+    <circle cx="480" cy="100" r="5" fill="#ed9944"/><circle cx="555" cy="35" r="5" fill="#ed9944"/>
+    <text x="460" y="140" text-anchor="middle" font-size="20" fill="#20304a">ტეხილი</text>
+   </svg>
+  </div>
+  <div class="grid">
+   <div class="mini"><h3>📚 შეისწავლე</h3><p>გაეცანი ცნებებს, ნახაზებსა და მაგალითებს.</p></div>
+   <div class="mini"><h3>🧠 იაზროვნე</h3><p>ამოხსენი რთული ამოცანები და იპოვე შეცდომები.</p></div>
+   <div class="mini"><h3>✏️ შექმენი</h3><p>თავად ააგე ტეხილები გეომეტრიულ ლაბორატორიაში.</p></div>
+  </div>
+  <button class="primary" onclick="showPage('theory',document.querySelectorAll('nav button')[1])">დავიწყოთ აღმოჩენა →</button>
+ </div>
+ <div class="card">
+  <h3>შენი პროგრესი</h3>
+  <p>მიღებული ქულები: <strong id="totalScore">0</strong></p>
+  <div class="progress"><div id="progressBar"></div></div>
+  <p class="small">შეასრულე დავალებები და დააგროვე გამომძიებლის ქულები.</p>
+ </div>
+</section>
+
+<section id="theory" class="page">
+ <div class="card">
+  <span class="tag">ნაწილი 1</span>
+  <h2>წერტილი</h2>
+  <p>წერტილი გეომეტრიის ერთ-ერთი უმარტივესი ცნებაა. ის გვიჩვენებს კონკრეტულ მდებარეობას სივრცეში. წერტილს ზომა არ აქვს — მას მხოლოდ მდებარეობა აქვს.</p>
+  <div class="visual">
+   <svg viewBox="0 0 600 150">
+    <circle cx="180" cy="65" r="7" fill="#4776e6"/>
+    <text x="180" y="105" text-anchor="middle" font-size="23" fill="#20304a">A</text>
+    <circle cx="400" cy="65" r="7" fill="#ed9944"/>
+    <text x="400" y="105" text-anchor="middle" font-size="23" fill="#20304a">B</text>
+   </svg>
+   <p class="small">ნახაზზე მოცემულია ორი წერტილი — A და B.</p>
+  </div>
+  <div class="definition"><strong>დაიმახსოვრე:</strong> წერტილებს დიდი ლათინური ასოებით აღვნიშნავთ.</div>
+  <div class="example">მაგალითი: რუკაზე ქალაქის მდებარეობის აღსანიშნავად შეგვიძლია წერტილი გამოვიყენოთ. თუმცა რუკაზე დახატული წერტილი მხოლოდ პირობითი გამოსახულებაა.</div>
+ </div>
+
+ <div class="card">
+  <span class="tag">ნაწილი 2</span>
+  <h2>მონაკვეთი</h2>
+  <p>მონაკვეთი წრფის ნაწილია, რომელსაც ორი ბოლო წერტილი აქვს. ამ წერტილებს მონაკვეთის ბოლოები ეწოდება. მონაკვეთის სიგრძე გვიჩვენებს, რა მანძილია მის ბოლოებს შორის.</p>
+  <div class="visual">
+   <svg viewBox="0 0 600 180">
+    <line x1="120" y1="75" x2="480" y2="75" stroke="#4776e6" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="120" cy="75" r="7" fill="#20304a"/>
+    <circle cx="480" cy="75" r="7" fill="#20304a"/>
+    <text x="120" y="45" text-anchor="middle" font-size="22" fill="#20304a">A</text>
+    <text x="480" y="45" text-anchor="middle" font-size="22" fill="#20304a">B</text>
+    <path d="M120 105 V120 M480 105 V120 M120 115 H480" stroke="#ed9944" stroke-width="2"/>
+    <text x="300" y="150" text-anchor="middle" font-size="20" fill="#20304a">AB მონაკვეთი</text>
+   </svg>
+  </div>
+  <div class="definition"><strong>მონაკვეთის ბოლოები</strong> არის ის ორი წერტილი, რომლებითაც მონაკვეთი შემოსაზღვრულია.</div>
+  <div class="example"><strong>მაგალითი:</strong> თუ AB მონაკვეთის სიგრძეა 8 სმ, მაშინ BA მონაკვეთის სიგრძეც 8 სმ-ია. მონაკვეთის აღნიშვნისას ბოლო წერტილების მიმდევრობას მნიშვნელობა არ აქვს.</div>
+  <div class="note">თუ მონაკვეთის ერთ ბოლოში ან მის შიგნით სხვა წერტილსაც მოვნიშნავთ, მონაკვეთი ნაწილებად დაიყოფა. მთლიანი მონაკვეთის სიგრძე მისი ნაწილების სიგრძეთა ჯამის ტოლია.</div>
+  <div class="visual">
+   <svg viewBox="0 0 600 150">
+    <line x1="90" y1="65" x2="510" y2="65" stroke="#4776e6" stroke-width="6"/>
+    <circle cx="90" cy="65" r="6" fill="#20304a"/>
+    <circle cx="300" cy="65" r="6" fill="#20304a"/>
+    <circle cx="510" cy="65" r="6" fill="#20304a"/>
+    <text x="90" y="40" text-anchor="middle" font-size="20">A</text>
+    <text x="300" y="40" text-anchor="middle" font-size="20">C</text>
+    <text x="510" y="40" text-anchor="middle" font-size="20">B</text>
+    <text x="195" y="105" text-anchor="middle" font-size="18" fill="#239b78">AC = 4 სმ</text>
+    <text x="405" y="105" text-anchor="middle" font-size="18" fill="#ed9944">CB = 6 სმ</text>
+   </svg>
+   <strong>AB = AC + CB = 4 + 6 = 10 სმ</strong>
+  </div>
+ </div>
+
+ <div class="card">
+  <span class="tag">ნაწილი 3</span>
+  <h2>ტეხილი</h2>
+  <p>ტეხილი რამდენიმე მონაკვეთისგან შედგება. ამ მონაკვეთებს ტეხილის რგოლები ეწოდება. მეზობელი მონაკვეთები ერთმანეთს საერთო ბოლო წერტილში უერთდება.</p>
+  <div class="visual">
+   <svg viewBox="0 0 600 220">
+    <polyline points="80,160 190,45 320,145 455,50 530,150" fill="none" stroke="#7955c8" stroke-width="6" stroke-linejoin="round"/>
+    <g fill="#ed9944">
+     <circle cx="80" cy="160" r="7"/><circle cx="190" cy="45" r="7"/>
+     <circle cx="320" cy="145" r="7"/><circle cx="455" cy="50" r="7"/>
+     <circle cx="530" cy="150" r="7"/>
+    </g>
+    <g font-size="20" fill="#20304a">
+     <text x="65" y="190">A</text><text x="180" y="25">B</text>
+     <text x="310" y="175">C</text><text x="450" y="30">D</text>
+     <text x="535" y="180">E</text>
+    </g>
+   </svg>
+   <p class="small">ABCDE ტეხილი შედგება ოთხი რგოლისგან: AB, BC, CD და DE.</p>
+  </div>
+  <div class="definition"><strong>ტეხილის წვეროები</strong> არის წერტილები, რომლებშიც ტეხილის რგოლები ერთმანეთს უერთდება.</div>
+  <p>ტეხილს აქვს ბოლო წვეროები და შუალედური წვეროები. თუ ტეხილის ბოლო წერტილები ერთმანეთს არ ემთხვევა, ის ღია ტეხილია. თუ ბოლო წერტილები ერთმანეთს ემთხვევა, ტეხილი შეკრულია.</p>
+  <div class="grid">
+   <div class="mini">
+    <h3>ღია ტეხილი</h3>
+    <svg viewBox="0 0 230 100">
+     <polyline points="20,75 75,20 130,75 205,25" fill="none" stroke="#4776e6" stroke-width="5" stroke-linejoin="round"/>
+     <circle cx="20" cy="75" r="5" fill="#4776e6"/><circle cx="205" cy="25" r="5" fill="#4776e6"/>
+    </svg>
+   </div>
+   <div class="mini">
+    <h3>შეკრული ტეხილი</h3>
+    <svg viewBox="0 0 230 100">
+     <polyline points="30,75 75,15 165,15 205,75 30,75" fill="none" stroke="#239b78" stroke-width="5" stroke-linejoin="round"/>
+    </svg>
+   </div>
+  </div>
+  <div class="note">ყურადღება მიაქციე: ტეხილის წვეროები და მისი რგოლები ერთი და იგივე არ არის. წვეროები წერტილებია, რგოლები კი მონაკვეთები.</div>
+ </div>
+
+ <div class="card">
+  <span class="tag">ნაწილი 4</span>
+  <h2>ტეხილის სიგრძე</h2>
+  <p>ტეხილის სიგრძე მისი ყველა რგოლის სიგრძეთა ჯამია. ანუ უნდა შევკრიბოთ თითოეული მონაკვეთის სიგრძე.</p>
+  <div class="visual">
+   <svg viewBox="0 0 600 180">
+    <polyline points="70,130 190,35 330,120 500,35" fill="none" stroke="#4776e6" stroke-width="6" stroke-linejoin="round"/>
+    <text x="115" y="62" font-size="18" fill="#20304a">5 სმ</text>
+    <text x="260" y="75" font-size="18" fill="#20304a">4 სმ</text>
+    <text x="415" y="70" font-size="18" fill="#20304a">7 სმ</text>
+   </svg>
+   <strong>ტეხილის სიგრძე = 5 + 4 + 7 = 16 სმ</strong>
+  </div>
+  <div class="example">თუ ტეხილი შედგება სამი რგოლისგან, რომელთა სიგრძეებია 5 სმ, 4 სმ და 7 სმ, მისი მთლიანი სიგრძეა 16 სმ.</div>
+  <div class="note">შეამოწმე, ყველა რგოლი გაითვალისწინე თუ არა. ერთი მონაკვეთის გამოტოვებამ შეიძლება საბოლოო პასუხი შეცვალოს.</div>
+ </div>
+</section>
+
+<section id="tasks" class="page">
+ <div class="card">
+  <h2>🧠 გამომძიებლის დავალებები</h2>
+  <p class="lead">აქ მხოლოდ სწორი პასუხის გამოცნობა არ კმარა — ყურადღებით დააკვირდი პირობას და იმსჯელე.</p>
+  <p>ქულები: <strong id="taskScore">0</strong></p>
+ </div>
+ <div id="taskList"></div>
+</section>
+
+<section id="lab" class="page">
+ <div class="card">
+  <h2>✏️ ტეხილის აგების ლაბორატორია</h2>
+  <p>დააჭირე ნახაზის არეს სხვადასხვა ადგილას და მონიშნე წერტილები. წერტილები თანმიმდევრობით შეერთდება და ტეხილს შექმნის.</p>
+  <div class="visual">
+   <svg id="drawing" viewBox="0 0 600 330" onclick="addPoint(event)">
+    <defs>
+     <pattern id="dots" width="25" height="25" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#cbd5e9"/>
+     </pattern>
+    </defs>
+    <rect width="600" height="330" fill="url(#dots)"/>
+    <polyline id="poly" points="" fill="none" stroke="#4776e6" stroke-width="5" stroke-linejoin="round"/>
+    <g id="points"></g>
+   </svg>
+  </div>
+  <div class="controls">
+   <button class="primary" onclick="undoPoint()">ბოლო წერტილის წაშლა</button>
+   <button class="secondary" onclick="closeLine()">შეკვრა / გახსნა</button>
+   <button class="green" onclick="resetDrawing()">თავიდან დაწყება</button>
+  </div>
+  <div class="note" id="labInfo">მონიშნული წერტილები: 0 · რგოლები: 0</div>
+  <p><strong>გამოსაკვლევი კითხვები:</strong></p>
+  <ol>
+   <li>რამდენი წვერო გაქვს მონიშნული?</li>
+   <li>რამდენი რგოლი მიიღო ტეხილმა?</li>
+   <li>რა შეიცვალა, როდესაც ტეხილი შეკარი?</li>
+   <li>შექმენი ტეხილი, რომელსაც ხუთი წვერო აქვს.</li>
+  </ol>
+ </div>
+</section>
+
+<section id="challenge" class="page">
+ <div class="card">
+  <span class="tag">დამატებითი სირთულე</span>
+  <h2>🏆 დიდი გეომეტრიული გამოწვევა</h2>
+  <p class="lead">ეს დავალებები მათთვისაა, ვისაც რთული ამოცანების ამოხსნა უყვარს.</p>
+  <div class="task">
+   <h3>გამოწვევა 1 — უცნობი რგოლი</h3>
+   <p>ABCDE ტეხილის სიგრძეა 36 სმ. ცნობილია, რომ AB = 8 სმ, BC = 7 სმ, CD = 12 სმ. იპოვე DE.</p>
+   <input type="number" id="c1" placeholder="პასუხი სმ-ში">
+   <button class="primary" onclick="checkInput('c1',9,'cf1')">შემოწმება</button>
+   <div class="feedback" id="cf1"></div>
+  </div>
+  <div class="task">
+   <h3>გამოწვევა 2 — შეცდომის აღმოჩენა</h3>
+   <p>მოსწავლემ გამოთვალა ტეხილის სიგრძე: 6 + 9 + 4 = 15 სმ. სინამდვილეში ტეხილი ოთხი რგოლისგან შედგება, რომელთა სიგრძეებია 6 სმ, 9 სმ, 4 სმ და 8 სმ. რა შეცდომა დაუშვა და რამდენია სწორი სიგრძე?</p>
+   <input type="number" id="c2" placeholder="სწორი სიგრძე">
+   <button class="primary" onclick="checkInput('c2',27,'cf2')">შემოწმება</button>
+   <div class="feedback" id="cf2"></div>
+  </div>
+  <div class="task">
+   <h3>გამოწვევა 3 — ორი განსხვავებული გზა</h3>
+   <p>პირველი ტეხილის რგოლების სიგრძეებია 3 სმ, 8 სმ და 5 სმ. მეორე ტეხილის რგოლების სიგრძეებია 6 სმ, 4 სმ და 6 სმ. რომელი ტეხილია უფრო გრძელი, თუ ისინი ტოლია? მიუთითე საერთო სიგრძე.</p>
+   <input type="number" id="c3" placeholder="სიგრძე სმ-ში">
+   <button class="primary" onclick="checkInput('c3',16,'cf3')">შემოწმება</button>
+   <div class="feedback" id="cf3"></div>
+  </div>
+  <div class="task">
+   <h3>გამოწვევა 4 — იფიქრე და ახსენი</h3>
+   <p>შეიძლება თუ არა ტეხილს ჰქონდეს 5 წვერო და 4 რგოლი? ახსენი, რატომ ფიქრობ ასე.</p>
+   <div class="options">
+    <button onclick="chooseChallenge(this,true)">დიახ, რადგან ყოველი მეზობელი წვეროები ერთი რგოლით უკავშირდება ერთმანეთს.</button>
+    <button onclick="chooseChallenge(this,false)">არა, რადგან წვეროებისა და რგოლების რაოდენობა ყოველთვის ტოლია.</button>
+   </div>
+   <div class="feedback" id="cf4"></div>
+  </div>
+ </div>
+</section>
+
+</main>
+<footer>🔎 გეომეტრიის გამომძიებლები · იფიქრე, გამოსცადე, აღმოაჩინე!</footer>
+
+<script>
+let fontSize=16;
+let score=0;
+let answered=new Set();
+
+function changeSize(step){
+ if(step===0)fontSize=16;
+ else fontSize=Math.max(13,Math.min(24,fontSize+step*2));
+ document.body.style.fontSize=fontSize+"px";
+}
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+}
+function addScore(n){
+ score+=n;
+ document.getElementById('taskScore').textContent=score;
+ document.getElementById('totalScore').textContent=score;
+ document.getElementById('progressBar').style.width=Math.min(100,score/30*100)+'%';
+}
+const tasks=[
+ {q:"ტეხილი ABCD შედგება რამდენი რგოლისგან?",opts:["2","3","4","5"],a:1,why:"ABCD ტეხილში რგოლებია AB, BC და CD — სულ სამი."},
+ {q:"ტეხილის რგოლების სიგრძეებია 7 სმ, 5 სმ, 9 სმ და 4 სმ. რამდენია ტეხილის სიგრძე?",opts:["24 სმ","25 სმ","26 სმ","27 სმ"],a:1,why:"ყველა რგოლის სიგრძე უნდა შევკრიბოთ: 7+5+9+4=25 სმ."},
+ {q:"ABCDE ტეხილის სიგრძეა 30 სმ. AB=6 სმ, BC=8 სმ, CD=9 სმ. იპოვე DE.",opts:["5 სმ","6 სმ","7 სმ","8 სმ"],a:2,why:"უცნობი რგოლია 30−6−8−9=7 სმ."},
+ {q:"მოსწავლემ ოთხრგოლიანი ტეხილის სიგრძის გამოთვლისას მხოლოდ სამი რგოლი შეკრიბა. რა შეიძლება ითქვას მის პასუხზე?",opts:["ყოველთვის სწორია","აუცილებლად არასწორია","შეიძლება სწორიც იყოს, თუ გამოტოვებული რგოლის სიგრძე 0-ია","ტეხილს სიგრძე არ აქვს"],a:1,why:"ტეხილის ყველა რგოლი უნდა გავითვალისწინოთ. გამოტოვებული რგოლის სიგრძის უგულებელყოფა არ შეიძლება."},
+ {q:"რომელი აღწერა შეესაბამება შეკრულ ტეხილს?",opts:["მისი ბოლო წერტილები ერთმანეთს ემთხვევა","მას მხოლოდ ორი რგოლი აქვს","მას წვეროები არ აქვს","ყველა რგოლი ერთ ხაზზეა"],a:0,why:"შეკრული ტეხილის დასაწყისი და დასასრული ერთმანეთს ემთხვევა."},
+ {q:"ტეხილს აქვს 6 წვერო. რამდენი რგოლი ექნება, თუ ის ღიაა?",opts:["4","5","6","7"],a:1,why:"ღია ტეხილში მეზობელ წვეროებს შორის რგოლებია, ამიტომ 6 წვეროს 5 რგოლი აკავშირებს."},
+ {q:"ორი ტეხილის სიგრძეებია: პირველი — 4+7+6 სმ, მეორე — 5+5+7 სმ. რომელი უფრო გრძელია?",opts:["პირველი","მეორე","ტოლია","მონაცემები არასაკმარისია"],a:2,why:"პირველი: 17 სმ. მეორე: 17 სმ. მათი სიგრძეები ტოლია."},
+ {q:"რომელი წინადადებაა მცდარი?",opts:["ტეხილი რამდენიმე მონაკვეთისგან შედგება","ტეხილის რგოლები მონაკვეთებია","ტეხილის სიგრძე მისი რგოლების სიგრძეთა ჯამია","ტეხილის ყველა წვერო აუცილებლად ერთ სწორ ხაზზე მდებარეობს"],a:3,why:"ტეხილი სწორედ სხვადასხვა მიმართულებით შეერთებული მონაკვეთებისგან შეიძლება შედგებოდეს."},
+ {q:"ტეხილის სიგრძეა 42 სმ. მისი სამი რგოლის სიგრძეებია 10 სმ, 12 სმ და 8 სმ. რამდენია მეოთხე რგოლი?",opts:["10 სმ","11 სმ","12 სმ","14 სმ"],a:0,why:"42−10−12−8=12? გადაამოწმე: 10+12+8=30, 42−30=12 სმ."},
+ {q:"მონაკვეთი AB იყოფა C წერტილით ორ ნაწილად. AC=9 სმ, CB=13 სმ. იპოვე AB.",opts:["4 სმ","13 სმ","21 სმ","22 სმ"],a:3,why:"მთლიანი მონაკვეთის სიგრძეა ნაწილების ჯამი: 9+13=22 სმ."},
+ {q:"შეიძლება თუ არა ერთი და იმავე ტეხილის სიგრძე მისი რგოლების სხვადასხვა მიმდევრობით შეკრებისას შეიცვალოს?",opts:["დიახ","არა","მხოლოდ შეკრული ტეხილის შემთხვევაში","მხოლოდ სამრგოლიანი ტეხილის შემთხვევაში"],a:1,why:"შეკრების მიმდევრობა ჯამს არ ცვლის. მთავარია ყველა რგოლი შევკრიბოთ."},
+ {q:"ღია ტეხილს აქვს 7 რგოლი. რამდენი წვერო აქვს?",opts:["6","7","8","9"],a:2,why:"ღია ტეხილში რგოლების რაოდენობა წვეროების რაოდენობაზე ერთით ნაკლებია."}
+];
+function renderTasks(){
+ const list=document.getElementById('taskList');
+ tasks.forEach((t,i)=>{
+  let div=document.createElement('div');
+  div.className='card task';
+  div.innerHTML=`<span class="tag">დავალება ${i+1}</span><p>${t.q}</p><div class="options">${t.opts.map((o,j)=>`<button onclick="answer(${i},${j},this)">${o}</button>`).join('')}</div><div class="feedback" id="f${i}"></div>`;
+  list.appendChild(div);
+ });
+}
+function answer(i,j,btn){
+ if(answered.has(i))return;
+ let t=tasks[i];
+ let buttons=btn.parentElement.querySelectorAll('button');
+ buttons.forEach((b,k)=>{b.disabled=true;if(k===t.a)b.classList.add('correct')});
+ if(j===t.a){
+  btn.classList.add('correct');
+  document.getElementById('f'+i).innerHTML='✓ სწორია! '+t.why;
+  addScore(2);
+ }else{
+  btn.classList.add('wrong');
+  document.getElementById('f'+i).innerHTML='ჯერ არა. '+t.why;
+ }
+ answered.add(i);
+}
+function checkInput(id,correct,feedback){
+ let el=document.getElementById(id);
+ let f=document.getElementById(feedback);
+ if(Number(el.value)===correct){
+  f.textContent='✓ სწორია! შესანიშნავი მსჯელობა.';
+  f.style.color='#239b78';
+  if(!el.dataset.done){addScore(3);el.dataset.done='yes'}
+ }else{
+  f.textContent='კიდევ სცადე. გადაამოწმე შეკრება ან გამოკლება.';
+  f.style.color='#c45a4a';
+ }
+}
+function chooseChallenge(btn,correct){
+ let parent=btn.parentElement;
+ parent.querySelectorAll('button').forEach(b=>b.disabled=true);
+ let f=document.getElementById('cf4');
+ if(correct){
+  f.textContent='✓ სწორია! ღია ტეხილს 5 წვეროს შემთხვევაში 4 რგოლი აქვს.';
+  f.style.color='#239b78';addScore(3);
+ }else{
+  f.textContent='ეს პასუხი არასწორია. დაფიქრდი, რამდენი მონაკვეთი აკავშირებს მეზობელ წვეროებს.';
+  f.style.color='#c45a4a';
+ }
+}
+let pts=[],closed=false;
+const svg=document.getElementById('drawing');
+function addPoint(e){
+ if(closed)return;
+ const r=svg.getBoundingClientRect();
+ const x=(e.clientX-r.left)*600/r.width;
+ const y=(e.clientY-r.top)*330/r.height;
+ pts.push([x,y]);draw();
+}
+function draw(){
+ document.getElementById('poly').setAttribute('points',pts.map(p=>p.join(',')).join(' ')+(closed&&pts.length>2?' '+pts[0].join(','):''));
+ document.getElementById('points').innerHTML=pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#ed9944"/><text x="${p[0]+9}" y="${p[1]-10}" font-size="17" fill="#20304a">${String.fromCharCode(65+i)}</text>`).join('');
+ let rings=pts.length>1?pts.length-1:0;
+ if(closed&&pts.length>2)rings++;
+ document.getElementById('labInfo').textContent=`მონიშნული წერტილები: ${pts.length} · რგოლები: ${rings} · ${closed?'შეკრული ტეხილი':'ღია ტეხილი'}`;
+}
+function undoPoint(){if(closed)closed=false;pts.pop();draw()}
+function closeLine(){if(pts.length<3){alert('შეკვრისთვის მინიმუმ სამი წერტილი მონიშნე.');return}closed=!closed;draw()}
+function resetDrawing(){pts=[];closed=false;draw()}
+renderTasks();
+</script>
+</body>
+</html>
